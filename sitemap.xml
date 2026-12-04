@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
-  <url><loc>/#hasta</loc></url>
-  <url><loc>/#gundelik</loc></url>
-  <url><loc>/#alerji</loc></url>
-  <url><loc>/#neden</loc></url>
-  <url><loc>/#cozum</loc></url>
-  <url><loc>/#reklam</loc></url>
+  <url><loc>https://merhaba1xy.github.io/agrili-dunya/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://merhaba1xy.github.io/agrili-dunya/#hasta</loc></url>
+  <url><loc>https://merhaba1xy.github.io/agrili-dunya/#gundelik</loc></url>
+  <url><loc>https://merhaba1xy.github.io/agrili-dunya/#alerji</loc></url>
+  <url><loc>https://merhaba1xy.github.io/agrili-dunya/#neden</loc></url>
+  <url><loc>https://merhaba1xy.github.io/agrili-dunya/#cozum</loc></url>
+  <url><loc>https://merhaba1xy.github.io/agrili-dunya/#reklam</loc></url>
 </urlset>
