@@ -43,6 +43,27 @@ Reklam **tek yerde değil**: `#reklam-top` (üst), `#reklam-mid-1..4` (aralar), 
 **AdSense onaylanırsa** kodu `.ad-content` içine koyun (`script-src`, `img-src`, `connect-src`, `frame-src`, `style-src` CSP güncelleyin). **Onay gelmeden gerçek reklam gösterilmez**; şu an slotlar gizli, herkes reklam görmez.
 Her detaylı kısmın en altında `#disease-ad` reklam yeri vardır. Karttan detaya basan kişi, gerçek reklam varsa (`data-ad-filled="1"` veya `show-ad`) otomatik en alta kaydırılır; `.ad-close-btn` çarpı ile reklamdan çıkılabilir. Şu an gözükmez.
 
+### AdSense reklam birimlerini bağlama (kod hazır)
+`app.js` başındaki `ADSENSE_CONFIG.slots` nesnesine AdSense'in verdiği 10 haneli `data-ad-slot` numaralarını yazın; site kodu gerisini yapar:
+
+```js
+var ADSENSE_CONFIG = {
+  client: 'ca-pub-2577478671380595',
+  slots: {
+    'top': '1234567890',   // üst reklam
+    'mid-1': '',            // boş = gizli
+    'mid-2': '',
+    'mid-3': '',
+    'mid-4': '',
+    '1': '', '2': '', '3': '', '4': '',  // #reklam bölümü
+    'bottom': '',
+    'detail': ''            // detay sayfası en altı
+  }
+};
+```
+
+Numara girilen slot otomatik görünür (`data-ad-filled="1"` + `show-ad`) ve gerçek `<ins class="adsbygoogle">` kodu basılır. Boş kalanlar gizli kalır. Alternatif olarak AdSense'te **Otomatik reklamlar** açılırsa ek kod gerekmez.
+
 
 ## Reklam şu an gösterilmiyor
 Bölmeler **karışık** dağıtılmış (üst/orta/alt/#reklam/.disease-ad) ve her detaylı kısmın en altında `#disease-ad` vardır; ama **şu an siteye giren kişilere reklam gösterilmiyor**; slotlar **gizli**. **AdSense onaylanırsa** kodu `.ad-content`'e ekleyin, elemana `data-ad-filled="1"` (veya `.show-ad`) koyun ve CSP güncelleyin. Onay gelmeden **herkes reklam görmez**. Reklam çıktığında `.ad-close-btn` ile kapatılabilir; karttan detaya basan kişi gerçek reklama kaydırılır.

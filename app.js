@@ -2,6 +2,58 @@
 
 document.addEventListener('DOMContentLoaded', function() {
 
+  // AdSense yayıncı ayarları.
+  // AdSense'te "Reklamlar > Reklam birimi oluştur > Görüntülü reklam" yapınca verilen
+  // 10 haneli data-ad-slot numarasını ilgili anahtarın karşısına yazın.
+  // Boş bırakılan slotlar sitede gizli kalır; doldurulan slotlar otomatik görünür.
+  var ADSENSE_CONFIG = {
+    client: 'ca-pub-2577478671380595',
+    slots: {
+      'top': '',
+      'mid-1': '',
+      'mid-2': '',
+      'mid-3': '',
+      'mid-4': '',
+      '1': '',
+      '2': '',
+      '3': '',
+      '4': '',
+      'bottom': '',
+      'detail': ''
+    }
+  };
+
+  // Bir reklam alanını gerçek AdSense birimiyle doldurur; slot numarası boşsa dokunmaz.
+  function fillAdsenseSlot(slotEl, slotId) {
+    if (!slotEl) return false;
+    var adSlot = ADSENSE_CONFIG.slots[slotId];
+    if (!adSlot) return false;
+    if (slotEl.getAttribute('data-ad-filled') === '1') return true;
+    var content = slotEl.querySelector('.ad-content');
+    if (!content) return false;
+    content.innerHTML = '';
+    var ins = document.createElement('ins');
+    ins.className = 'adsbygoogle';
+    ins.style.display = 'block';
+    ins.setAttribute('data-ad-client', ADSENSE_CONFIG.client);
+    ins.setAttribute('data-ad-slot', adSlot);
+    ins.setAttribute('data-ad-format', 'auto');
+    ins.setAttribute('data-full-width-responsive', 'true');
+    content.appendChild(ins);
+    try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
+    slotEl.setAttribute('data-ad-filled', '1');
+    slotEl.classList.add('show-ad');
+    return true;
+  }
+
+  // Sayfadaki tüm sabit reklam alanlarını doldur.
+  function fillAllAdsenseSlots() {
+    document.querySelectorAll('.ad-space.ad-slot[data-ad-slot]').forEach(function(el) {
+      fillAdsenseSlot(el, el.getAttribute('data-ad-slot'));
+    });
+  }
+  fillAllAdsenseSlots();
+
   // Mobil menü
   const navbar = document.querySelector('.navbar');
   let menuOpen = false;
@@ -834,7 +886,7 @@ document.addEventListener('DOMContentLoaded', function() {
           </div>
           <div class="detail-glossary" id="detail-glossary"></div>
           <!-- Her detaylı kısmın en altında reklam yeri; AdSense onayı sonrası buraya reklam eklenecek, şimdilik gizli. data-ad-filled="1" veya show-ad ile gösterilir; çarpı ile kapatılır. -->
-          <div class="disease-ad ad-space ad-slot detail-ad-space" id="disease-ad" data-ad-filled="0" role="region" aria-label="Reklam Alanı">
+          <div class="disease-ad ad-space ad-slot detail-ad-space" id="disease-ad" data-ad-slot="detail" data-ad-filled="0" role="region" aria-label="Reklam Alanı">
             <button type="button" class="ad-close-btn" title="Reklamdan çık" aria-label="Reklamdan çık">&times;</button>
             <div class="ad-content" id="disease-ad-content"></div>
           </div>
@@ -908,6 +960,7 @@ document.addEventListener('DOMContentLoaded', function() {
     detailSection.style.overflowY = 'auto';
 
     // Reklam en altta; karttan detaya basan kişi gerçek reklam varsa en alta kaydırılır, şimdilik gizli kalır.
+    fillAdsenseSlot(detailSection.querySelector('#disease-ad'), 'detail');
     showDetailAd(detailSection, true);
 
     // Kapat düğmesi
