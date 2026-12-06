@@ -727,6 +727,15 @@ body.is-searching #cozum, body.is-searching #neden, body.is-searching #reklam, b
 /* Her detaylı kısmın en altında reklam yeri; AdSense onayından önce gizli. */
 .disease-ad.detail-ad-space { min-height: 160px; margin-top: 1.2rem; margin-bottom: 1.2rem; clear: both; }
 .disease-ad.detail-ad-space[data-ad-filled="1"], .disease-ad.detail-ad-space.show-ad { display: block !important; }
+/* Kapatılan reklam, dolu işaretli olsa bile gizli kalsın (çarpı çalışsın). */
+.ad-space[data-ad-closed="1"],
+.ad-space.ad-slot[data-ad-closed="1"],
+.ad-space.ad-slot[data-ad-filled="1"][data-ad-closed="1"],
+.ad-space.show-ad[data-ad-closed="1"],
+.disease-ad[data-ad-closed="1"],
+.disease-ad.detail-ad-space[data-ad-closed="1"],
+.disease-ad[data-ad-filled="1"][data-ad-closed="1"],
+.disease-ad.show-ad[data-ad-closed="1"] { display: none !important; }
 
 /* Prevent card titles/text overflowing outside the card */
 .disease-card { min-width: 0; overflow-wrap: break-word; word-break: break-word; hyphens: auto; }

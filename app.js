@@ -475,10 +475,13 @@ document.addEventListener('DOMContentLoaded', function() {
   function splitList(str) {
     const parts = [];
     let depth = 0, cur = '';
-    for (const ch of String(str)) {
+    const chars = [...String(str)];
+    for (let i = 0; i < chars.length; i++) {
+      const ch = chars[i];
       if (ch === '(' || ch === '[' || ch === '{') depth++;
       else if (ch === ')' || ch === ']' || ch === '}') depth = Math.max(0, depth - 1);
-      if (ch === ',' && depth === 0) { parts.push(cur.trim()); cur = ''; }
+      const decimalComma = ch === ',' && depth === 0 && /\d/.test(chars[i - 1] || '') && /\d/.test(chars[i + 1] || '');
+      if (ch === ',' && depth === 0 && !decimalComma) { parts.push(cur.trim()); cur = ''; }
       else cur += ch;
     }
     if (cur.trim()) parts.push(cur.trim());
@@ -744,7 +747,16 @@ document.addEventListener('DOMContentLoaded', function() {
   function naturalRemedyBlock(item, context) {
     const n = normalizeText(item);
     let found = null;
-    NATURAL_REMEDY.slice().sort((a,b)=>b.key.length-a.key.length).forEach(g => { if (n.indexOf(g.key) !== -1 && !found) found = g; });
+    NATURAL_REMEDY.slice().sort((a,b)=>b.key.length-a.key.length).forEach(g => {
+      if (found) return;
+      const safeKey = String(g.key).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      if (new RegExp('(^|[^a-z0-9])' + safeKey).test(n)) found = g;
+    });
+    // Metin zaten miktar/süre ve adımları içeriyorsa yapay "hazırlık" metni ekleme; tekrarı önle.
+    if (!found) {
+      const rawItem = String(item).trim();
+      if (rawItem.length >= 28 || /(günde|haftada|gece|sabah|akşam|\d+\s*(dk|dakika|sn|saat|gün|hafta|ay))/i.test(rawItem)) return '';
+    }
     const ctx = context ? (' [' + String(context).trim() + ']') : '';
     const prep = found ? found.prep : ('Özel hazırlık' + ctx + ': ' + String(item).trim() + ' için güvenli/temiz ortam; ihtiyaçları belirle; bir sağlık profesyoneliyle konuş.');
     const steps = found ? found.steps : [
@@ -837,11 +849,13 @@ document.addEventListener('DOMContentLoaded', function() {
     if (!ad) return;
     const ready = ad.getAttribute('data-ad-filled') === '1' || ad.classList.contains('show-ad');
     if (!ready) { ad.style.display = 'none'; return; }
+    ad.removeAttribute('data-ad-closed');
     ad.style.display = 'block';
     const close = ad.querySelector('.ad-close-btn');
     if (close) {
       close.onclick = function(ev) {
         if (ev) ev.stopPropagation();
+        ad.setAttribute('data-ad-closed', '1');
         ad.style.display = 'none';
       };
     }
@@ -937,13 +951,13 @@ document.addEventListener('DOMContentLoaded', function() {
     // standalone reklam bölümündeki çarpı
     document.querySelectorAll('.ad-space .ad-close-btn').forEach(function(btn) {
       if (btn.closest('#disease-ad')) return; // detaylı reklam çarpısı showDetailAd ile yönetilir
-      btn.onclick = function(ev) { if (ev) ev.stopPropagation(); const slot = btn.closest('.ad-space'); if (slot) slot.style.display = 'none'; };
+      btn.onclick = function(ev) { if (ev) ev.stopPropagation(); const slot = btn.closest('.ad-space'); if (slot) { slot.setAttribute('data-ad-closed', '1'); slot.style.display = 'none'; } };
     });
     // standalone reklam bölümündeki çarpı
     const adSpace = document.querySelector('#ad-space');
     if (adSpace) {
       const adSpaceClose = adSpace.querySelector('.ad-close-btn');
-      if (adSpaceClose) adSpaceClose.onclick = function() { adSpace.style.display = 'none'; };
+      if (adSpaceClose) adSpaceClose.onclick = function() { adSpace.setAttribute('data-ad-closed', '1'); adSpace.style.display = 'none'; };
     }
 
     // Bölümü göster
@@ -1016,7 +1030,14 @@ document.addEventListener('DOMContentLoaded', function() {
   const SESSION_KEY = 'yoneticiOturum';
 
   function safeParse(str, fallback) { try { return JSON.parse(str); } catch (e) { return fallback; } }
-  function readLS(key, fallback) { try { return safeParse(localStorage.getItem(key), fallback); } catch (e) { return fallback; } }
+  function readLS(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw === null) return fallback;
+      const parsed = safeParse(raw, fallback);
+      return parsed === null ? fallback : parsed;
+    } catch (e) { return fallback; }
+  }
   function writeLS(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
   function nowIso() { return new Date().toISOString(); }
   function fmtTime(iso) { try { return new Date(iso).toLocaleString('tr-TR'); } catch (e) { return ''; } }
@@ -1310,13 +1331,13 @@ document.addEventListener('DOMContentLoaded', function() {
 // reklam çarpıları (tüm bölmeler)
 document.addEventListener('DOMContentLoaded', function() {
   document.querySelectorAll('.ad-space .ad-close-btn').forEach(function(btn) {
-    btn.addEventListener('click', function() { const slot = btn.closest('.ad-space'); if (slot) slot.style.display = 'none'; });
+    btn.addEventListener('click', function() { const slot = btn.closest('.ad-space'); if (slot) { slot.setAttribute('data-ad-closed', '1'); slot.style.display = 'none'; } });
   });
 });
 
 // dağıtılmış reklam çarpıları
 document.addEventListener('DOMContentLoaded', function() {
   document.querySelectorAll('.ad-space.ad-slot .ad-close-btn, .ad-space .ad-close-btn').forEach(function(btn) {
-    btn.addEventListener('click', function() { const slot = btn.closest('.ad-space'); if (slot) slot.style.display = 'none'; });
+    btn.addEventListener('click', function() { const slot = btn.closest('.ad-space'); if (slot) { slot.setAttribute('data-ad-closed', '1'); slot.style.display = 'none'; } });
   });
 });

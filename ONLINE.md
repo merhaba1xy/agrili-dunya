@@ -16,6 +16,16 @@ Site verileri bu klasörde: `index.html`, `app.js`, `styles.css`, `icon.ico`, `r
 ## Reklam
 `#reklam` bölümünde **4 reklam bölmesi** (`#ad-space-1..4`, `.ad-slot`, `.ad-content`). Reklam için `.ad-content` içine HTML/resim/link koyun. `.ad-close-btn` çarpı. `.disease-ad` detayda. Reklam ağı (Google AdSense vb.) kendi kodunuzu `.ad-content`'e ekleyin; reklam JS'i CSP'ye göre `script-src`/`connect-src` güncellenmelidir.
 
+## ads.txt (AdSense için şart)
+Doğru satır **tek** olmalı:
+
+```
+google.com, pub-2577478671380595, DIRECT, f08c47fec0942fa0
+```
+
+Bu dosya **alan adının kökünde** olmalıdır: `https://merhaba1xy.github.io/ads.txt`.
+`agrili-dunya` deposuna yüklenen `ads.txt` yalnızca `/agrili-dunya/ads.txt` altında kalır ve Google tarafından kök `ads.txt` sayılmaz. GitHub Pages'te kök alan adı için ayrı **`merhaba1xy.github.io`** deposu gerekir; `ads.txt` oraya (depo köküne) konmalıdır. Eski/yanlış `...f08c47fec0942d1e` satırı varsa düzeltin.
+
 ## Deploy
 ### Netlify
 `netlify.toml`; publish=".", command=""; drag-drop veya Git.
@@ -23,6 +33,10 @@ Site verileri bu klasörde: `index.html`, `app.js`, `styles.css`, `icon.ico`, `r
 `vercel.json`; output=".".
 ### GitHub Pages
 `.nojekyll`; repo root veya `docs`; `_redirects`/`_headers` Netlify-only.
+
+Yükleme sayfası: `https://github.com/merhaba1xy/agrili-dunya/upload/main`
+Yüklenecek güncel dosyalar: `index.html`, `app.js`, `styles.css`, `gizlilik.html`, `icon.ico`, `ads.txt`, `robots.txt`, `sitemap.xml`, `_redirects`, `_headers`, `netlify.toml`, `vercel.json`, `.nojekyll`, `.gitignore`, `ONLINE.md`.
+`ads.txt` ayrıca kök alan adı deposuna (`merhaba1xy.github.io`) konmalıdır.
 ### Cloudflare Pages
 publish ".", build ""; `_headers` + `_redirects`.
 ### Herhangi statik sunucu
