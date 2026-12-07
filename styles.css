@@ -225,9 +225,11 @@ body {
 }
 
 .solutions h4 {
-  font-size: 0.85rem;
+  font-size: 1rem;
+  font-weight: 700;
   text-transform: uppercase;
-  color: var(--muted);
+  letter-spacing: 0.03em;
+  color: var(--text);
   margin-bottom: 0.5rem;
   width: 100%;
 }
@@ -582,6 +584,34 @@ body {
   border-radius: 10px;
 }
 .detail-extra h4, .detail-glossary h4 { margin-bottom: 0.5rem; color: #fff; }
+
+/* Detay bölüm başlıkları: Belirtiler, Çözümler, Tıbbi Terimler */
+.detail-symptoms > h4,
+.detail-solutions > h4,
+.detail-extra > h4,
+.detail-glossary > h4 {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 1.5rem 0 0.7rem;
+  padding: 0.15rem 0 0.15rem 0.7rem;
+  border-left: 4px solid var(--primary);
+  font-size: 1.2rem;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  color: #fff;
+}
+.detail-symptoms > h4 { margin-top: 1rem; }
+.detail-extra > h4,
+.detail-glossary > h4 { margin-top: 0; }
+.detail-symptoms > h4 .hint,
+.detail-solutions > h4 .hint {
+  font-size: 0.78rem;
+  font-weight: 400;
+  color: #b6c2d1;
+}
 .glossary-item {
   padding: 0.45rem 0;
   border-bottom: 1px solid rgba(255,255,255,0.12);
@@ -591,6 +621,31 @@ body {
 }
 .glossary-item:last-child { border-bottom: none; }
 .hint { font-size: 0.75rem; font-weight: 400; color: #94a3b8; text-transform: none; }
+
+/* Doğal / İlaçlı alt başlıkları */
+.solution-group-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.65rem;
+  font-size: 1.08rem;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+}
+.solution-group-title::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 3px rgba(255,255,255,0.14);
+}
+.detail-natural .solution-group-title { color: #34d399; }
+.detail-medical .solution-group-title { color: #60a5fa; }
+.detail-natural .solution-item > span,
+.detail-medical .solution-item > span { color: #fff; font-weight: 700; }
 .detail-natural .item-explanation, .detail-medical .item-explanation { background: rgba(0,0,0,0.12); }
 
 /* Doğal çözüm detayları: hazırlık + kullanım aşamaları + süre */
