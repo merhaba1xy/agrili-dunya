@@ -1,4 +1,4 @@
-# Ağrılı Dünya — Online Sürme Kılavuzu
+﻿# Ağrılı Dünya — Online Sürme Kılavuzu
 
 Bu site **statik**tir (HTML + CSS + JS; build gerekmez).
 
@@ -24,7 +24,7 @@ google.com, pub-2577478671380595, DIRECT, f08c47fec0942fa0
 ```
 
 Bu dosya **alan adının kökünde** olmalıdır: `https://merhaba1xy.github.io/ads.txt`.
-`agrili-dunya` deposuna yüklenen `ads.txt` yalnızca `/agrili-dunya/ads.txt` altında kalır ve Google tarafından kök `ads.txt` sayılmaz. GitHub Pages'te kök alan adı için ayrı **`merhaba1xy.github.io`** deposu gerekir; `ads.txt` oraya (depo köküne) konmalıdır. Eski/yanlış `...f08c47fec0942d1e` satırı varsa düzeltin.
+`agrili-dunya` deposuna yüklenen `ads.txt` yalnızca `/agrili-dunya/ads.txt` altında kalır ve Google tarafından kök `ads.txt` sayılmaz. GitHub Pages'te kök alan adı için ayrı **`merhaba1xy.github.io`** deposu gerekir; `ads.txt` oraya (depo köküne) konmalıdır. Eski veya yanlış eski DIRECT satırı varsa düzeltin.
 
 ## Deploy
 ### Netlify

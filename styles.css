@@ -824,3 +824,47 @@ body.is-searching #cozum, body.is-searching #neden, body.is-searching #reklam, b
   max-width: 100%;
 }
 .disease-card .card-header h3, .disease-card h3, .disease-detail-section #detail-title { word-break: keep-all !important; }
+
+
+/* Site profile */
+.logo-link{display:inline-flex;align-items:center;gap:.75rem;text-decoration:none;color:inherit;}
+.site-profile{width:42px;height:42px;border-radius:12px;object-fit:cover;border:2px solid rgba(232,67,147,.18);box-shadow:0 6px 16px rgba(232,67,147,.18);background:#fff;flex:0 0 auto;}
+@media (max-width:768px){.site-profile{width:36px;height:36px;}.logo h1{font-size:1.5rem;}}
+
+
+/* Kartta kısa çözüm isimleri + detay çağrısı */
+.disease-card { cursor: pointer; }
+.disease-card .solutions .natural.names-only,
+.disease-card .solutions .medical.names-only {
+  color: #334155;
+  line-height: 1.6;
+  font-size: .95rem;
+}
+.card-detail-cta {
+  margin-top: .9rem;
+  padding-top: .75rem;
+  border-top: 1px dashed rgba(232,67,147,.25);
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  color: var(--primary);
+  font-weight: 700;
+  font-size: .92rem;
+}
+.card-detail-cta::before {
+  content: "i";
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: rgba(232,67,147,.12);
+  color: var(--primary);
+  font-size: .78rem;
+  font-weight: 800;
+  flex: 0 0 auto;
+}
+.card-detail-cta span { text-decoration: underline; text-underline-offset: 3px; }
+.disease-card:hover .card-detail-cta span,
+.disease-card:focus-visible .card-detail-cta span { text-decoration-thickness: 2px; }

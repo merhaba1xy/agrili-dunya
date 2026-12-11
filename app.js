@@ -64,6 +64,69 @@ document.addEventListener('DOMContentLoaded', function() {
   const searchInput = document.querySelector('.search-box input');
   const diseaseCards = Array.from(document.querySelectorAll('.disease-card'));
 
+  function solutionNameOnly(item) {
+    let t = cleanStep(String(item || '')).trim();
+    if (!t) return '';
+    const nt = normalizeText(t).replace(/\s+/g,' ');
+    if (/^hastal[iı]ktan\s+ka[cç][iı]nma\b/.test(nt)) return 'Hastalıktan kaçınma';
+    if (/^egzersiz plan[ıi]\b/.test(nt)) return 'Egzersiz planı';
+    const colon = t.indexOf(':');
+    if (colon > 0 && colon <= 42) {
+      const name = t.slice(0, colon).trim();
+      const rest = t.slice(colon + 1).trim();
+      if (rest.length > 45 && !/\d+\s*(dk|dakika|sn|saat|gün|hafta|kez|set|tekrar|mg|ml|gr|cm)\b/i.test(name)) return name;
+    }
+    if (t.length > 72) {
+      const cut = t.search(/[.(;]| - /);
+      if (cut > 12 && cut <= 60) return t.slice(0, cut).trim();
+    }
+    return t;
+  }
+
+  function toNameOnlySolutionText(raw, label) {
+    let text = String(raw || '').trim();
+    text = text.replace(/^(Doğal|İlaçlı)\s*:\s*/i, '').trim();
+    if (!text || text === 'Yok') return label + ': Yok';
+    let items = splitList(text);
+    items = items.flatMap(it => {
+      const m = it.match(/^([\s\S]*?)[,;]\s*(egzersiz planı\s*\([\s\S]*)$/i);
+      return m ? [m[1].trim(), m[2].trim()] : [it];
+    }).filter(Boolean);
+    const names = items.map(solutionNameOnly).filter(Boolean);
+    const seen = new Set();
+    const uniq = [];
+    names.forEach(n => { const k = normalizeText(n); if (!seen.has(k)) { seen.add(k); uniq.push(n); } });
+    return (label ? label + ': ' : '') + (uniq.join(', ') || 'Yok');
+  }
+
+  // Kartlarda sadece çözüm isimlerini göster; tam açıklama detayda açılsın.
+  diseaseCards.forEach(card => {
+    const nat = card.querySelector('.natural');
+    const med = card.querySelector('.medical');
+    if (nat) {
+      const full = nat.textContent || '';
+      card.dataset.naturalFull = full;
+      nat.textContent = toNameOnlySolutionText(full, 'Doğal');
+      nat.classList.add('names-only');
+    }
+    if (med) {
+      const full = med.textContent || '';
+      card.dataset.medicalFull = full;
+      med.textContent = toNameOnlySolutionText(full, 'İlaçlı');
+      med.classList.add('names-only');
+    }
+    if (!card.querySelector('.card-detail-cta')) {
+      const cta = document.createElement('div');
+      cta.className = 'card-detail-cta';
+      cta.innerHTML = '<span>Detaylı anlatım için tıklayın</span>';
+      const sol = card.querySelector('.solutions');
+      if (sol) sol.appendChild(cta); else card.appendChild(cta);
+    }
+    card.setAttribute('role','button');
+    card.setAttribute('tabindex','0');
+    card.setAttribute('aria-label', (card.querySelector('h3')?.textContent || 'Hastalık') + ' detayını aç');
+  });
+
   // Türkçe duyarsız eşleştirme için metni normalize et
   function normalizeText(str) {
     if (!str) return '';
@@ -247,7 +310,7 @@ document.addEventListener('DOMContentLoaded', function() {
   });
 
   // ===================== Ayrıntılı Açıklama Sözlüğü (Glossary) =====================
-  // Yazılan bilgilerde geçen terimlerin Türkçe açıklamaları. Örn: "Ayna terapisi : ..."
+  // Yazılan bilgilerde geçen terimlerin Türkçe açıklamaları. Örn: "Ayna terapisi: ağrılı bölgeyi aynada yansıyan sağlam taraf gibi görerek beynin ağrı algısını azaltma."
   const GLOSSARY = [
     // Doğal çözümler
     ['Ayna terapisi', 'Ayna terapisi, ampute veya tek tarafı hareket kısıtlı kişinin sağlam (diğer) tarafını bir aynanın önüne koyup aynaya bakarak o tarafın da hareket ettiği izlenimini yaratması ve hareket ettirmesidir. Bu, beynin "fantom" veya kısıtlı tarafa gönderdiği ağrılı/yanlış sinyalleri düzelterek ağrıyı azaltabilir; kronik ağrı ve CRPS tedavisinde kullanılır.'],
@@ -722,7 +785,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
 
 
-  const AG_EXTRA_REMEDY = [{"term":"Hastalıktan kaçınma","key":"kacinma","prep":"Tetikleyiciyi (alerjen, kimyasal, duman, koku, soğuk/ısı gibi) not edin; ev ve iş ortamında bu kaynağı azaltacak düzenlemeyi hazırlayın.","steps":["1. Belirtiyi artıran tetikleyiciyi gözlemleyip yazın.","2. Tetikleyici kaynağı ortamdan kaldırın veya teması azaltın.","3. Gerekirse maske, eldiven, havalandırma veya koruyucu bariyer kullanın.","4. Belirti kötüleşirse teması kesin ve hekime danışın."],"duration":"Tetikleyici varken sürekli; belirti kötüleşirse doktora danışın."},{"term":"kart","key":"kart","prep":"Acil durumda gösterilecek küçük bir kart veya telefon notu hazırlayın; bilgilerin güncel olduğundan emin olun.","steps":["1. Ad-soyad, tanı/alerjen ve geçmiş ciddi reaksiyonu yazın.","2. Kullandığınız ilaçları ve acilde uygulanacak ilacı (varsa adrenalin otoenjektörü) ekleyin.","3. Yakın kişi ve hekim iletişim bilgisini ekleyin.","4. Kartı cüzdanda/telefonda taşıyın; çevrenize yerini söyleyin."],"duration":"Sürekli taşıyın; bilgiler değiştikçe güncelleyin."},{"term":"kas güçlendirme","key":"kas guclendirme","prep":"Hafif direnç (ağırlık bandı, su şişesi) ve düz bir zemin hazırlayın; ağrısız aralıkta çalışın.","steps":["1. 5 dakika ısınma yapın.","2. Seçtiğiniz kas grubu için 8-12 tekrar yapın; 1-2 dakika dinlenin.","3. 2-3 set tamamlayın; nefesi tutmayın.","4. 5 dakika germe ile bitirin; ağrı artarsa hareketi küçültün."],"duration":"Haftada 2-3 gün; 20-30 dakika; gün aşırı dinlenme."},{"term":"kas zayıflık","key":"kas zayiflik","prep":"Güvenli bir sandalye ve destek noktası hazırlayın; ani yüklenmeden kaçının.","steps":["1. Düşük zorlukta 5-8 tekrarla başlayın.","2. Hareketi yavaş ve kontrollü yapın.","3. Set arasında 1-2 dakika dinlenin.","4. Güç arttıkça tekrarı değil önce doğru formu artırın."],"duration":"Haftada 2-3 gün; kısa seanslar (10-20 dakika)."},{"term":"diyet","key":"diyet","prep":"Bir hafta boyunca yediklerinizi ve belirtileri not edin; tetikleyici besinleri belirleyin.","steps":["1. Öğünleri ve semptom saatini yazın.","2. Şüpheli besini 2-4 hafta kontrollü şekilde çıkarın.","3. Yerine dengeli alternatif (protein, lif, sebze) ekleyin.","4. Belirgin kötüleşme veya eksiklik şüphesinde diyetisyen/hekime danışın."],"duration":"2-4 hafta izlem; etkisine göre uzun vadeye uyarlayın."},{"term":"stres","key":"stres","prep":"Sakin bir alan ve zamanlayıcı ayarlayın; sizi rahatlatan bir nefes/gevşeme tekniği seçin.","steps":["1. Stresi tetikleyen durumu fark edin.","2. 4 saniye al, 7 saniye tut, 8 saniye ver nefesini 5 tur uygulayın.","3. Kısa yürüyüş veya omuz gevşetme ekleyin. ","4. Uygulamayı günün aynı saatinde tekrarlayın."],"duration":"Günde 10-20 dakika; düzenli."},{"term":"uyku","key":"uyku","prep":"Uyku ortamını serin, karanlık ve sessiz hazırlayın; kafeini akşamdan azaltın.","steps":["1. Yatış-kalkış saatini sabitleyin. ","2. Yatmadan 1 saat önce ekranı bırakın. ","3. Yatakta yalnızca uyku/dinlenme yapın. ","4. 20 dakikada uyuyamazsanız kalkıp sakinleşince dönün."],"duration":"Her gece 7-9 saat."},{"term":"sıvı","key":"sivi","prep":"Günlük su hedefinizi belirleyin; yanınıza su şişesi alın.","steps":["1. Suyu gün içine yayarak için. ","2. Terleme/ishal/kusmada elektrolit ekleyin. ","3. Koyu idrar rengini sıvı artırma uyarısı olarak kullanın. ","4. Kalp/böbrek hastalığınız varsa sıvı miktarını doktora sorun."],"duration":"Gün boyunca; günlük 1,5-2 litre hedef."},{"term":"dinlenme","key":"dinlenme","prep":"Ağrıyı artıran işi bırakıp destekli bir dinlenme pozisyonu hazırlayın.","steps":["1. Bölgeyi rahat konuma getirin. ","2. 24-72 saat zorlayıcı aktiviteden kaçının. ","3. Ağrı azalınca kısa ve hafif hareket ekleyin. ","4. Belirti sürerse veya kötüleşirse değerlendirme alın."],"duration":"Akut dönemde 24-72 saat; sonra kademeli dönüş."},{"term":"buz","key":"buz","prep":"Buzu ince havluya sarın; cilde doğrudan koymayın.","steps":["1. Sarılı buzu ağrılı bölgeye yerleştirin. ","2. 15-20 dakika uygulayın. ","3. 20-30 dakika ara verin. ","4. Cilt solukluğu/uyușma olursa bırakın."],"duration":"İlk 48-72 saatte 15-20 dakika, 2-3 saat arayla."},{"term":"ısı","key":"isi","prep":"Ilık havlu veya sıcak su torbası hazırlayın; sıcaklığı test edin.","steps":["1. Isı kaynağını havluya sarın. ","2. Bölgeye 10-20 dakika uygulayın. ","3. Sonrasında hafif hareket veya germe yapın. ","4. Yanma/kızarıklıkta uygulamayı durdurun."],"duration":"Günde 2-3 kez, 10-20 dakika."},{"term":"germe","key":"germe","prep":"Kasları zorlamadan önce kısa bir ısınma yapın; ağrısız aralığı hedefleyin.","steps":["1. 3-5 dakika hafif yürüyüşle ısının. ","2. Hedef kası yavaşça gerin. ","3. 15-30 saniye tutup bırakın. ","4. Her hareketi 2-3 tekrar yapın."],"duration":"Günde 1-2 kez; 5-10 dakika."},{"term":"hareket","key":"hareket","prep":"Rahat kıyafet ve güvenli alan seçin; hareketi küçük başlatın.","steps":["1. 5 dakika ısınma yapın. ","2. Hareketi kontrollü ve ağrısız aralıkta uygulayın. ","3. Nefesi tutmayın. ","4. 5 dakika soğuma ile bitirin."],"duration":"Günde 10-30 dakika; haftanın çoğu günü."},{"term":"egzersiz","key":"egzersiz","prep":"Durumunuza uygun egzersiz türünü seçin; gerekirse fizyoterapiste danışın.","steps":["1. 5 dakika ısınma yapın. ","2. Planlanan hareketleri kontrollü uygulayın. ","3. Ağrı artarsa yoğunluğu azaltın. ","4. 5 dakika soğuma/germe ile tamamlayın."],"duration":"Haftada 3-5 gün; 20-30 dakika."},{"term":"yoga","key":"yoga","prep":"Mat ve rahat kıyafet hazırlayın; hareketleri ağrısız aralıkta seçin.","steps":["1. 5 dakika nefes ve ısınma yapın. ","2. Temel pozları destek kullanarak uygulayın. ","3. Pozlarda nefesi akıcı tutun. ","4. 5 dakika gevşeme ile bitirin."],"duration":"Haftada 2-3 gün; 20-40 dakika."},{"term":"masaj","key":"masaj","prep":"Masaj öncesi hassas bölge, ağrı ve ilaç bilgilerinizi paylaşın.","steps":["1. Uygun pozisyon alın. ","2. Bölgeye nazik baskıyla başlanır. ","3. Ağrı olursa baskı azaltılır. ","4. Sonrasında su için ve dinlenin."],"duration":"Haftada 1-2 kez; 20-45 dakika."},{"term":"fizik tedavi","key":"fizik tedavi","prep":"Önceki tetkik ve doktor notlarınızı randevuya götürün.","steps":["1. Değerlendirme yapılır. ","2. Size uygun modalite/egzersiz planı uygulanır. ","3. Ev programı verilir. ","4. İlerleme düzenli kontrol edilir."],"duration":"Hekim planına göre; haftada 2-5 seans."},{"term":"fizyoterapi","key":"fizyoterapi","prep":"Şikâyetleriniz, hedefiniz ve günlük yaşam kısıtlarınızı fizyoterapiste anlatın.","steps":["1. Değerlendirme ve ölçüm yapılır. ","2. Kişisel egzersiz/manuel terapi uygulanır. ","3. Ev programı yazılır. ","4. Ağrı ve fonksiyon takibi yapılır."],"duration":"Haftada 2-3 seans; 4-8 hafta."},{"term":"akupunktur","key":"akupunktur","prep":"Lisanslı uygulayıcı seçin; kullandığınız ilaçları ve hastalıkları bildirin.","steps":["1. Kısa değerlendirme yapılır. ","2. Steril iğneler yerleştirilir. ","3. 15-30 dakika dinlenilir. ","4. Yanıt ve yan etkiler değerlendirilir."],"duration":"Haftada 1-2 seans; 4-10 seans."},{"term":"pacing","key":"pacing","prep":"Bir gün boyunca yapabildiğiniz aktiviteleri ve yorulma sınırınızı not edin.","steps":["1. Aktiviteyi küçük parçalara bölün. ","2. Belirti artmadan önce kısa mola verin. ","3. İyi günlerde aşırı yüklenmeyin. ","4. Süreyi haftalık küçük artışlarla yükseltin."],"duration":"Her gün; aktivite sırasında düzenli molalarla."},{"term":"cbt","key":"cbt","prep":"Lisanslı bir terapist veya güvenilir bir yapılandırılmış program belirleyin.","steps":["1. Tetikleyici düşünce/durumları yazın. ","2. Düşünce-duygu-davranış bağlantısını inceleyin. ","3. Daha dengeli bir alternatif düşünce ve davranış deneyin. ","4. Uygulamayı günlük kayıtla takip edin."],"duration":"Genellikle haftada 1 seans; 6-12 hafta."},{"term":"kart, kaçınma","key":"kart, kacinma","prep":"Acil kartınızı hazırlayın ve tetikleyiciden kaçınma planınızı netleştirin.","steps":["1. Tetikleyiciyi ve kaçınma önlemlerini yazın. ","2. Acil kartına alerjen/ilaç/iletişim bilgilerini ekleyin. ","3. Kartı yanınızda taşıyın. ","4. Ciddi reaksiyon belirtisinde acil yardım alın."],"duration":"Sürekli."}];
+  const AG_EXTRA_REMEDY = [{"term":"Hastalıktan kaçınma","key":"kacinma","prep":"Sizi rahatsız eden şeyi bulun. Mümkünse o şeyle teması azaltacak basit bir düzen kurun.","steps":["Belirtiyi artıran şeyi not edin (toz, polen, gıda, koku, duman, sıcak-soğuk gibi).","Bu şeyden uzak durun; mümkünse ortamdan kaldırın.","Gerekirse maske, eldiven, havalandırma veya koruyucu önlem kullanın.","Belirti kötüleşirse teması bırakın. Nefes darlığı veya ciddi reaksiyon olursa acil yardım alın."],"duration":"Tetikleyici olduğu sürece uygulayın. Belirti kötüleşirse doktora danışın."},{"term":"kart","key":"kart","prep":"Acil durumda gösterilecek küçük bir kart veya telefon notu hazırlayın; bilgilerin güncel olduğundan emin olun.","steps":["1. Ad-soyad, tanı/alerjen ve geçmiş ciddi reaksiyonu yazın.","2. Kullandığınız ilaçları ve acilde uygulanacak ilacı (varsa adrenalin otoenjektörü) ekleyin.","3. Yakın kişi ve hekim iletişim bilgisini ekleyin.","4. Kartı cüzdanda/telefonda taşıyın; çevrenize yerini söyleyin."],"duration":"Sürekli taşıyın; bilgiler değiştikçe güncelleyin."},{"term":"kas güçlendirme","key":"kas guclendirme","prep":"Hafif direnç (ağırlık bandı, su şişesi) ve düz bir zemin hazırlayın; ağrısız aralıkta çalışın.","steps":["1. 5 dakika ısınma yapın.","2. Seçtiğiniz kas grubu için 8-12 tekrar yapın; 1-2 dakika dinlenin.","3. 2-3 set tamamlayın; nefesi tutmayın.","4. 5 dakika germe ile bitirin; ağrı artarsa hareketi küçültün."],"duration":"Haftada 2-3 gün; 20-30 dakika; gün aşırı dinlenme."},{"term":"kas zayıflık","key":"kas zayiflik","prep":"Güvenli bir sandalye ve destek noktası hazırlayın; ani yüklenmeden kaçının.","steps":["1. Düşük zorlukta 5-8 tekrarla başlayın.","2. Hareketi yavaş ve kontrollü yapın.","3. Set arasında 1-2 dakika dinlenin.","4. Güç arttıkça tekrarı değil önce doğru formu artırın."],"duration":"Haftada 2-3 gün; kısa seanslar (10-20 dakika)."},{"term":"diyet","key":"diyet","prep":"Bir hafta boyunca yediklerinizi ve belirtileri not edin; tetikleyici besinleri belirleyin.","steps":["1. Öğünleri ve semptom saatini yazın.","2. Şüpheli besini 2-4 hafta kontrollü şekilde çıkarın.","3. Yerine dengeli alternatif (protein, lif, sebze) ekleyin.","4. Belirgin kötüleşme veya eksiklik şüphesinde diyetisyen/hekime danışın."],"duration":"2-4 hafta izlem; etkisine göre uzun vadeye uyarlayın."},{"term":"stres","key":"stres","prep":"Sakin bir alan ve zamanlayıcı ayarlayın; sizi rahatlatan bir nefes/gevşeme tekniği seçin.","steps":["1. Stresi tetikleyen durumu fark edin.","2. 4 saniye al, 7 saniye tut, 8 saniye ver nefesini 5 tur uygulayın.","3. Kısa yürüyüş veya omuz gevşetme ekleyin. ","4. Uygulamayı günün aynı saatinde tekrarlayın."],"duration":"Günde 10-20 dakika; düzenli."},{"term":"uyku","key":"uyku","prep":"Uyku ortamını serin, karanlık ve sessiz hazırlayın; kafeini akşamdan azaltın.","steps":["1. Yatış-kalkış saatini sabitleyin. ","2. Yatmadan 1 saat önce ekranı bırakın. ","3. Yatakta yalnızca uyku/dinlenme yapın. ","4. 20 dakikada uyuyamazsanız kalkıp sakinleşince dönün."],"duration":"Her gece 7-9 saat."},{"term":"sıvı","key":"sivi","prep":"Günlük su hedefinizi belirleyin; yanınıza su şişesi alın.","steps":["1. Suyu gün içine yayarak için. ","2. Terleme/ishal/kusmada elektrolit ekleyin. ","3. Koyu idrar rengini sıvı artırma uyarısı olarak kullanın. ","4. Kalp/böbrek hastalığınız varsa sıvı miktarını doktora sorun."],"duration":"Gün boyunca; günlük 1,5-2 litre hedef."},{"term":"dinlenme","key":"dinlenme","prep":"Ağrıyı artıran işi bırakıp destekli bir dinlenme pozisyonu hazırlayın.","steps":["1. Bölgeyi rahat konuma getirin. ","2. 24-72 saat zorlayıcı aktiviteden kaçının. ","3. Ağrı azalınca kısa ve hafif hareket ekleyin. ","4. Belirti sürerse veya kötüleşirse değerlendirme alın."],"duration":"Akut dönemde 24-72 saat; sonra kademeli dönüş."},{"term":"buz","key":"buz","prep":"Buzu ince havluya sarın; cilde doğrudan koymayın.","steps":["1. Sarılı buzu ağrılı bölgeye yerleştirin. ","2. 15-20 dakika uygulayın. ","3. 20-30 dakika ara verin. ","4. Cilt solukluğu/uyușma olursa bırakın."],"duration":"İlk 48-72 saatte 15-20 dakika, 2-3 saat arayla."},{"term":"ısı","key":"isi","prep":"Ilık havlu veya sıcak su torbası hazırlayın; sıcaklığı test edin.","steps":["1. Isı kaynağını havluya sarın. ","2. Bölgeye 10-20 dakika uygulayın. ","3. Sonrasında hafif hareket veya germe yapın. ","4. Yanma/kızarıklıkta uygulamayı durdurun."],"duration":"Günde 2-3 kez, 10-20 dakika."},{"term":"germe","key":"germe","prep":"Kasları zorlamadan önce kısa bir ısınma yapın; ağrısız aralığı hedefleyin.","steps":["1. 3-5 dakika hafif yürüyüşle ısının. ","2. Hedef kası yavaşça gerin. ","3. 15-30 saniye tutup bırakın. ","4. Her hareketi 2-3 tekrar yapın."],"duration":"Günde 1-2 kez; 5-10 dakika."},{"term":"hareket","key":"hareket","prep":"Rahat kıyafet ve güvenli alan seçin; hareketi küçük başlatın.","steps":["1. 5 dakika ısınma yapın. ","2. Hareketi kontrollü ve ağrısız aralıkta uygulayın. ","3. Nefesi tutmayın. ","4. 5 dakika soğuma ile bitirin."],"duration":"Günde 10-30 dakika; haftanın çoğu günü."},{"term":"egzersiz","key":"egzersiz","prep":"Durumunuza uygun egzersiz türünü seçin; gerekirse fizyoterapiste danışın.","steps":["1. 5 dakika ısınma yapın. ","2. Planlanan hareketleri kontrollü uygulayın. ","3. Ağrı artarsa yoğunluğu azaltın. ","4. 5 dakika soğuma/germe ile tamamlayın."],"duration":"Haftada 3-5 gün; 20-30 dakika."},{"term":"yoga","key":"yoga","prep":"Mat ve rahat kıyafet hazırlayın; hareketleri ağrısız aralıkta seçin.","steps":["1. 5 dakika nefes ve ısınma yapın. ","2. Temel pozları destek kullanarak uygulayın. ","3. Pozlarda nefesi akıcı tutun. ","4. 5 dakika gevşeme ile bitirin."],"duration":"Haftada 2-3 gün; 20-40 dakika."},{"term":"masaj","key":"masaj","prep":"Masaj öncesi hassas bölge, ağrı ve ilaç bilgilerinizi paylaşın.","steps":["1. Uygun pozisyon alın. ","2. Bölgeye nazik baskıyla başlanır. ","3. Ağrı olursa baskı azaltılır. ","4. Sonrasında su için ve dinlenin."],"duration":"Haftada 1-2 kez; 20-45 dakika."},{"term":"fizik tedavi","key":"fizik tedavi","prep":"Önceki tetkik ve doktor notlarınızı randevuya götürün.","steps":["1. Değerlendirme yapılır. ","2. Size uygun modalite/egzersiz planı uygulanır. ","3. Ev programı verilir. ","4. İlerleme düzenli kontrol edilir."],"duration":"Hekim planına göre; haftada 2-5 seans."},{"term":"fizyoterapi","key":"fizyoterapi","prep":"Şikâyetleriniz, hedefiniz ve günlük yaşam kısıtlarınızı fizyoterapiste anlatın.","steps":["1. Değerlendirme ve ölçüm yapılır. ","2. Kişisel egzersiz/manuel terapi uygulanır. ","3. Ev programı yazılır. ","4. Ağrı ve fonksiyon takibi yapılır."],"duration":"Haftada 2-3 seans; 4-8 hafta."},{"term":"akupunktur","key":"akupunktur","prep":"Lisanslı uygulayıcı seçin; kullandığınız ilaçları ve hastalıkları bildirin.","steps":["1. Kısa değerlendirme yapılır. ","2. Steril iğneler yerleştirilir. ","3. 15-30 dakika dinlenilir. ","4. Yanıt ve yan etkiler değerlendirilir."],"duration":"Haftada 1-2 seans; 4-10 seans."},{"term":"pacing","key":"pacing","prep":"Bir gün boyunca yapabildiğiniz aktiviteleri ve yorulma sınırınızı not edin.","steps":["1. Aktiviteyi küçük parçalara bölün. ","2. Belirti artmadan önce kısa mola verin. ","3. İyi günlerde aşırı yüklenmeyin. ","4. Süreyi haftalık küçük artışlarla yükseltin."],"duration":"Her gün; aktivite sırasında düzenli molalarla."},{"term":"cbt","key":"cbt","prep":"Lisanslı bir terapist veya güvenilir bir yapılandırılmış program belirleyin.","steps":["1. Tetikleyici düşünce/durumları yazın. ","2. Düşünce-duygu-davranış bağlantısını inceleyin. ","3. Daha dengeli bir alternatif düşünce ve davranış deneyin. ","4. Uygulamayı günlük kayıtla takip edin."],"duration":"Genellikle haftada 1 seans; 6-12 hafta."},{"term":"kart, kaçınma","key":"kart, kacinma","prep":"Acil kartınızı hazırlayın ve tetikleyiciden kaçınma planınızı netleştirin.","steps":["1. Tetikleyiciyi ve kaçınma önlemlerini yazın. ","2. Acil kartına alerjen/ilaç/iletişim bilgilerini ekleyin. ","3. Kartı yanınızda taşıyın. ","4. Ciddi reaksiyon belirtisinde acil yardım alın."],"duration":"Sürekli."}];
   NATURAL_REMEDY.push.apply(NATURAL_REMEDY, AG_EXTRA_REMEDY);
 
   // Bir doğal çözüm öğesi için hazırlık + kullanım aşamaları + süre
@@ -737,6 +800,19 @@ document.addEventListener('DOMContentLoaded', function() {
       const safeKey = String(g.key).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       if (new RegExp('(^|[^a-z0-9])' + safeKey).test(n)) found = g;
     });
+    // "Hastalıktan kaçınma" kısa etiketi için anlaşılır varsayılan açıklama.
+    if (!found && /(^|[^a-z0-9])(kacinma|kacin)([^a-z0-9]|$)/.test(n)) {
+      found = {
+        prep: 'Belirtiyi artıran şeyi belirleyin. Ortamı bu şeye göre sadeleştirin.',
+        steps: [
+          'Belirtiyi artıran şeyi not edin (toz, polen, gıda, koku, duman, stres gibi).',
+          'Mümkünse bu şeyden uzak durun; kaynağı ortamdan kaldırın veya teması azaltın.',
+          'Gerekirse maske, eldiven, havalandırma veya koruyucu önlem kullanın.',
+          'Belirti kötüleşirse teması bırakın. Nefes darlığı veya ciddi reaksiyon olursa acil yardım alın.'
+        ],
+        duration: 'Tetikleyici olduğu sürece uygulayın; kötüleşme olursa doktora danışın.'
+      };
+    }
     // Sözlükte karşılığı olmayan öğeler için uydurma "hazırlık" metni üretme; kart metni zaten ayrıntılı.
     if (!found) return '';
     const ctx = context ? (' [' + String(context).trim() + ']') : '';
@@ -751,7 +827,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // alerji kartlarında hastalığa göre korunma/çözüm metni (hepsi aynı 'Kaçınma' değil)
     let finalPrep = prep, finalSteps = steps, finalDuration = duration;
     const ctxTitle = context ? String(context) : '';
-    if (/alerji|alerj|anafilaksi|ürtiker|urtiker|egzama|dermatit|saman|polen|toz akar|küf|kuf|kedi|köpek|kopus|böcek|bocek|lateks|nikel|kobalt|gıda|gida|süt|sut|yumurta|fıstık|fistik|fındık|findik|buğday|bugday|gluten|soya|susam|sülfit|sulfit|süt a|süt|penisilin|aspirin|ilaç|ilac|kobalt|krom|deterjan|krem|parfüm|parfum|kozmetik|koku|duman|kimya|nikel|metal/i.test(ctxTitle)) {
+    if (/alerji|alerj|anafilaksi|ürtiker|urtiker|egzama|dermatit|saman|polen|toz akar|küf|kuf|kedi|köpek|kopus|böcek|bocek|lateks|nikel|kobalt|gıda|gida|süt|sut|yumurta|fıstık|fistik|fındık|findik|buğday|bugday|gluten|soya|susam|sülfit|sulfit|süt a|süt|penisilin|aspirin|ilaç|ilac|krom|deterjan|krem|parfüm|parfum|kozmetik|koku|duman|kimya|nikel|metal/i.test(ctxTitle)) {
       // doğal çözüm yoksa korunma yolları; çözüm varsa çözüm
       const isAllergy = /alerji|alerj|anafilaksi|ürtiker|urtiker|egzama|dermatit|saman|polen|toz akar|küf|kuf|kedi|köpek|kopus|böcek|bocek|lateks|nikel|kobalt|gıda|gida|süt|sut|yumurta|fıstık|fistik|fındık|findik|buğday|bugday|gluten|soya|susam|sülfit|sulfit|penisilin|aspirin|ilaç|ilac|krom|deterjan|krem|parfüm|parfum|kozmetik|koku|duman|kimya|metal/i.test(ctxTitle);
       if (isAllergy && String(item).trim().toLowerCase().indexOf('kaçınma') !== -1) {
@@ -768,23 +844,20 @@ document.addEventListener('DOMContentLoaded', function() {
       '</div>';
   }
 
-  // Kısa "Kaçınma"/"kart" gibi etiketleri açıklamalı doğal çözüm başlığına çevir.
+  // Kartta kısa isim göster; uzun açıklama detay kutusunda.
   function naturalSolutionLabel(item, context) {
     const raw = cleanStep(item);
     const n = normalizeText(raw).replace(/[.,;]+/g, ' ').replace(/\s+/g, ' ').trim();
-    const ctx = context ? String(context).trim() : '';
-    const allergyCtx = /alerji|alerj|anafilaksi|ürtiker|urtiker|egzama|dermatit|saman|polen|toz akar|küf|kuf|kedi|köpek|kopus|böcek|bocek|lateks|nikel|kobalt|gıda|gida|süt|sut|yumurta|fıstık|fistik|fındık|findik|buğday|bugday|gluten|soya|susam|sülfit|sulfit|penisilin|aspirin|ilaç|ilac|krom|deterjan|krem|parfüm|parfum|kozmetik|koku|duman|kimya|metal/i.test(ctx + ' ' + raw);
-    const isShort = n.length <= 32;
-    // Zaten açıklamalı yazılmış çözümleri bozma; sadece kısa etiketleri genişlet.
-    if (isShort && (n === 'kacinma' || n === 'kaçınma' || /(^|\s)(kacinma|kaçınma|kacin|kaçın)(\s|$)/.test(n) || /kaçınma|kacinma/.test(n))) {
-      return (raw && n !== 'kacinma' && n !== 'kaçınma' ? raw + ': ' : 'Hastalıktan kaçınma: ') +
-        (allergyCtx ? 'tetikleyiciyi/alerjeni belirle; teması önle; kaynağı kaldır; eldiven, maske, havalandırma, nem kontrolü, temizlik gibi korunma uygula; ' : 'tetikleyiciyi belirle; kaynağı kaldır; teması önle; koruyucu kullan; ') +
-        'kötüleşmede, nefes darlığı/anafilaksi riskinde acil değerlendirme al; hekim önerilerine uy.';
+    const isShort = n.length <= 40;
+    if (n === 'kacinma' || n === 'kacin' || /^hastalik(tan)? kacinma$/.test(n) || (isShort && /(^|\s)(kacinma|kacin)(\s|$)/.test(n))) {
+      return 'Hastalıktan kaçınma';
     }
     if (isShort && /(^|\s)kart(\s|$)/.test(n)) {
-      return (n === 'kart' ? 'Alerji/anafilaksi kartını hazırla' : raw + ': alerji/anafilaksi kartını hazırla') +
-        '; adın, alerjenin, geçmiş reaksiyonun, kullandığın/önerilen ilaçları (adrenalin enjektörü dahil), acil numara ve hekim bilgisini yaz; cüzdanda/telefonda yanında taşı; hekime, ekibe veya erişenlere göster.';
+      return 'Alerji/anafilaksi kartı';
     }
+    // "Hastalıktan kaçınma: uzun açıklama" gibi metinleri kısa başlığa indir.
+    const m = raw.match(/^\s*Hastalıktan\s+kaçınma\s*[:\-]?\s*/i);
+    if (m) return 'Hastalıktan kaçınma';
     return raw;
   }
 
@@ -886,8 +959,8 @@ document.addEventListener('DOMContentLoaded', function() {
             <div class="detail-medical"></div>
           </div>
           <div class="detail-glossary" id="detail-glossary"></div>
-          <!-- Her detaylı kısmın en altında reklam yeri; AdSense onayı sonrası buraya reklam eklenecek, şimdilik gizli. data-ad-filled="1" veya show-ad ile gösterilir; çarpı ile kapatılır. -->
-          <div class="disease-ad ad-space ad-slot detail-ad-space" id="disease-ad" data-ad-slot="detail" data-ad-filled="0" role="region" aria-label="Reklam Alanı">
+          <!-- Detay sayfası sponsorlu alan: yalnızca gerçek reklam yüklendiğinde görünür. -->
+          <div class="disease-ad ad-space ad-slot detail-ad-space" id="disease-ad" data-ad-slot="detail" data-ad-filled="0" role="region" aria-label="Sponsorlu alan">
             <button type="button" class="ad-close-btn" title="Reklamdan çık" aria-label="Reklamdan çık">&times;</button>
             <div class="ad-content" id="disease-ad-content"></div>
           </div>
@@ -1184,7 +1257,7 @@ document.addEventListener('DOMContentLoaded', function() {
     function markLogTamamlandi(kind, message, time) {
     const k = String(kind || '').indexOf('hata') === 0 ? 'hata' : 'eksik';
     const msg = message || '';
-    // eksik ve hata logarından silinir...
+    // eksik ve hata logarından silinir.
     try {
       const logs = loadLogs();
       let removed = false;
@@ -1199,7 +1272,7 @@ document.addEventListener('DOMContentLoaded', function() {
       });
       writeLS(LOG_KEY, kept);
     } catch (err) { try { console.error(err); } catch (_) {} }
-    // ...tamamlandı loguna geçer
+    // tamamlandı loguna geçer.
     try {
       const done = loadList(TAMAMLANDI_KEY);
       done.unshift({ text: msg, kind: k, time: time || nowIso(), doneTime: nowIso() });
